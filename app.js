@@ -113,8 +113,7 @@ function result(){
 
 async function print_(mode){
  const r=S.result, checked=mode==='review';
- $('#print').innerHTML=(checked?`<div class="total">Total Mark<br><big>${r.score} / ${r.totalMarks}</big></div>`:'')+
-  `<div class="phead"><h1>${esc(EXAM.title)}</h1><div class="pgrid"><span><b>Class:</b> ${esc(EXAM.class)}</span><span><b>Chapter name:</b> ${esc(EXAM.chapter)}</span><span><b>Topic:</b> ${esc(EXAM.topic)}</span><span><b>Date:</b> ${checked?r.date:'______________'}</span><span><b>Time:</b> ${EXAM.minutes} minutes</span><span><b>Marks:</b> ${EXAM.total}</span></div><div class="pname"><b>Name:</b> ${checked?esc(r.studentName):''}</div></div><div class="qs">${paper(mode)}</div>`;
+  $('#print').innerHTML=`<div class="phead"><h1>${esc(EXAM.title)}</h1><div style="display:flex;justify-content:space-between;align-items:center;gap:6mm;margin:4px 0 8px;text-align:left"><span style="font-size:14pt"><b>Name: ${esc(r.studentName||S.name)}</b></span>${checked?`<span class="total" style="position:static;margin:0;white-space:nowrap">Total Mark: <big>${r.score} / ${r.totalMarks}</big></span>`:''}</div><div class="pgrid"><span><b>Class:</b> ${esc(EXAM.class)}</span><span><b>Chapter name:</b> ${esc(EXAM.chapter)}</span><span><b>Topic:</b> ${esc(EXAM.topic)}</span><span><b>Date:</b> ${checked?r.date:'______________'}</span><span><b>Time:</b> ${EXAM.minutes} minutes</span><span><b>Marks:</b> ${EXAM.total}</span></div></div><div class="qs">${paper(mode)}</div>`;
  await typeset();window.print();
 }
 
