@@ -9,7 +9,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let S, timer;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const typeset=()=>window.MathJax&&MathJax.typesetPromise?MathJax.typesetPromise():Promise.resolve();
+const typeset=()=>(window.MathJax&&MathJax.typesetPromise?MathJax.typesetPromise():Promise.resolve()).then(()=>fitOptions(app));
 const today=()=>new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
 const brand=()=>`<div class="hero"><h1>${esc(EXAM.title||'Chapter Test')}</h1><span>${esc(EXAM.chapter)}</span></div>`;
 
@@ -114,7 +114,7 @@ function result(){
 async function print_(mode){
  const r=S.result, checked=mode==='review';
   $('#print').innerHTML=`<div class="phead"><h1>${esc(EXAM.title)}</h1><div style="display:flex;justify-content:space-between;align-items:center;gap:6mm;margin:4px 0 8px;text-align:left"><span style="font-size:14pt"><b>Name: ${esc(r.studentName||S.name)}</b></span>${checked?`<span class="total" style="position:static;margin:0;white-space:nowrap">Total Mark: <big>${r.score} / ${r.totalMarks}</big></span>`:''}</div><div class="pgrid"><span><b>Class:</b> ${esc(EXAM.class)}</span><span><b>Chapter name:</b> ${esc(EXAM.chapter)}</span><span><b>Topic:</b> ${esc(EXAM.topic)}</span><span><b>Date:</b> ${checked?r.date:'______________'}</span><span><b>Time:</b> ${EXAM.minutes} minutes</span><span><b>Marks:</b> ${EXAM.total}</span></div></div><div class="qs">${paper(mode)}</div>`;
- await typeset();window.print();
+ await typeset();const pr=$('#print');pr.classList.add('sizing');fitOptions(pr);pr.classList.remove('sizing');window.print();
 }
 
 const PRIZES=['💵 $1000 cash','📱 iPhone 17 Pro Max','💻 MacBook Pro','🏍️ A brand new bike','✈️ A world tour ticket'];
@@ -229,3 +229,29 @@ function showCard(){
  };
  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(cardSVG(S.result));
 }
+
+/* ===== AUTO OPTION LAYOUT: 2x2 when all four fit, otherwise one per line ===== */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.opts.one{grid-template-columns:minmax(0,1fr)!important}
+.opts.measure{grid-template-columns:max-content max-content!important}
+.opts.measure .opt{white-space:nowrap}
+.opts.measure svg{max-width:none}
+/* off-screen copy of the A4 layout, used only for measuring */
+#print.sizing{display:block;position:absolute;left:-9999px;top:0;width:190mm;font:10.5pt/1.3 "Times New Roman",Tinos,serif}
+#print.sizing .qs{columns:2;column-gap:7mm}
+#print.sizing .card{border:0;padding:0;font-size:10.5pt}
+#print.sizing .opts{gap:1px 8px}
+#print.sizing .opt{min-height:0;padding:1px 3px;gap:4px}
+</style>`);
+function fitOptions(root){
+ root.querySelectorAll('.opts').forEach(box=>{
+  box.classList.remove('one');
+  if(!box.clientWidth)return; // hidden: measured again when shown
+  box.classList.add('measure');
+  const widest=Math.max(...[...box.children].map(o=>o.getBoundingClientRect().width));
+  box.classList.remove('measure');
+  box.classList.toggle('one',widest>(box.clientWidth-8)/2);
+ });
+}
+addEventListener('resize',()=>fitOptions(app));
+addEventListener('load',()=>fitOptions(app));
